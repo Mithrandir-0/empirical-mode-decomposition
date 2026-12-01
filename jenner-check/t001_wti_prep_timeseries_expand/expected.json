@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-01T16:38:16.504223Z",
+  "_captured_run_id": "r_a325b4bab62149daa759076017926f84",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.WTI_OIL_PRICES has 100 observations and 3 variables.",
+    "NOTE: Output dataset WORK.WTI_OIL_PRICE_FILL created with 140 observations.",
+    "NOTE: Output dataset 'WORK.WTI_OIL_PRICE_FILL_INT' has 100 observations."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
