@@ -1,0 +1,93 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          data WORK.WTI_OIL_PRICES;
+5            infile datalines dsd truncover;
+6            input DATE:YYMMDD10. price:BEST12.;
+7            format DATE YYMMDD10. price BEST12.;
+8          datalines4;
+1314       ;;;;
+1315       run;
+NOTE: DATA WORK.WTI_OIL_PRICES
+
+NOTE: Processing inline DATALINES (1305 lines)
+
+NOTE: The data set WORK.WTI_OIL_PRICES has 100 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+1316
+1317
+1318       /* In March 2020 through July 2020, a sell-off in crude began when OPEC failed to strike a deal
+1319          with its allies, led by Russia, about oil production cuts. That, in turn, caused Saudi Arabia
+1320          to slash its oil prices and ramp up production. */
+1321
+1322       /* Create a new dataset called wti_oil_prices based on the existing dataset */
+1323
+1324       data wti_oil_prices;
+1325          set wti_oil_prices;
+1326
+1327          /* Add a new variable 'group' to categorize observations based on the date */
+1328          /* If the date is between March 8, 2020, and July 1, 2020, set group to 1, otherwise set group to 2 */
+1329
+1330          if "08MAR2020"D<date<="01JUL2020"D then group=1;
+1331          else group=2;
+1332       run;
+NOTE: DATA WORK.WTI_OIL_PRICES
+
+
+NOTE: There were 100 observations read from the data set WORK.WTI_OIL_PRICES.
+NOTE: The data set WORK.WTI_OIL_PRICES has 100 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+1333
+1334       proc sort data=wti_oil_prices;
+1335          by DATE;
+1336       run;
+NOTE: PROC SORT data=WORK.WTI_OIL_PRICES
+
+NOTE: There were 100 observations read from the data set WORK.WTI_OIL_PRICES.
+NOTE: The data set WORK.WTI_OIL_PRICES has 100 observations and 3 variables.
+NOTE: PROC SORT statement used.
+1337
+1338
+1339       /*Plot the oil proce timeseries*/
+1340       options orientation = landscape;
+NOTE: Option ORIENTATION changed to LANDSCAPE.
+1341       ods graphics on / reset width=900px height=600px border=off ANTIALIASMAX=50100;
+NOTE: ODS Graphics settings reset to defaults.
+NOTE: ODS Graphics image-name index reset.
+NOTE: ODS Graphics is ON (width=900px, height=600px, format=SVG).
+1342       proc sgplot data=wti_oil_prices;
+1343          scatter x=DATE y=price / group=group transparency=.6;
+1344       run;
+NOTE: PROC SGPLOT data=WORK.WTI_OIL_PRICES
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+1345
+1346
+1347       proc timeseries data = wti_oil_prices out = wti_oil_price_fill;
+1348          id date interval   = day
+1349                  accumulate = none
+1350                  setmiss    = missing
+1351                  format     = date9.;
+1352          var price;
+1353       run;
+NOTE: PROC TIMESERIES data=WORK.WTI_OIL_PRICES
+
+NOTE: Variable: price
+NOTE: Number of Observations: 140
+NOTE: Seasonality: 7
+NOTE: Decomposition Mode: multoradd
+NOTE: Output dataset WORK.WTI_OIL_PRICE_FILL created with 140 observations.
+1354
+1355       proc expand data=wti_oil_price_fill out=wti_oil_price_fill_int;
+1356          convert price=price_INT / method=join;
+1357          id DATE;
+1358       run;
+NOTE: PROC EXPAND data=WORK.WTI_OIL_PRICE_FILL
+
+NOTE: Expand Variables: price
+NOTE: Output dataset 'WORK.WTI_OIL_PRICE_FILL_INT' has 100 observations.
